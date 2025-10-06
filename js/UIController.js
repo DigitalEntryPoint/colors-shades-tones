@@ -28,6 +28,8 @@ class UIController {
         this.cacheElements();
         this.setupEventListeners();
         this.setupEventManagerCallbacks();
+        this.initializeLightnessStepsDropdown();
+        this.updateMaxSteps();
         this.updateUI();
         
         this.isInitialized = true;
@@ -43,9 +45,10 @@ class UIController {
             colorInput: document.getElementById('colorInput'),
             colorPickerBtn: document.getElementById('colorPickerBtn'),
             colorPicker: document.getElementById('colorPicker'),
-            randomColorBtn: document.getElementById('randomColorBtn'),
+            lightnessStepsSelect: document.getElementById('lightnessStepsSelect'),
             stepSlider: document.getElementById('stepSlider'),
             stepCount: document.getElementById('stepCount'),
+            maxStepsLabel: document.getElementById('maxStepsLabel'),
             
             // Format inputs
             hexInput: document.getElementById('hexInput'),
@@ -100,10 +103,10 @@ class UIController {
             });
         }
         
-        // Random color button
-        if (this.elements.randomColorBtn) {
-            this.elements.randomColorBtn.addEventListener('click', () => {
-                this.eventManager.handleRandomColor();
+        // Lightness steps dropdown
+        if (this.elements.lightnessStepsSelect) {
+            this.elements.lightnessStepsSelect.addEventListener('change', (e) => {
+                this.handleLightnessStepsChange(e.target.value);
             });
         }
         
@@ -200,8 +203,9 @@ class UIController {
             this.updateUI();
         });
         
-        // Random color generated
-        this.eventManager.on('randomColorGenerated', (data) => {
+        // Lightness steps changed
+        this.eventManager.on('lightnessStepsChanged', (data) => {
+            this.updateMaxSteps();
             this.updateUI();
         });
         
@@ -464,13 +468,77 @@ class UIController {
     }
     
     /**
+     * Handle lightness steps configuration change
+     * @param {string} configId - Configuration ID
+     */
+    handleLightnessStepsChange(configId) {
+        const success = this.colorManager.setLightnessStepsConfiguration(configId);
+        if (success) {
+            this.eventManager.emit('lightnessStepsChanged', {
+                configId: configId,
+                config: this.colorManager.getCurrentLightnessStepsConfiguration()
+            });
+        }
+    }
+    
+    /**
+     * Update maximum steps display and slider
+     */
+    updateMaxSteps() {
+        const maxSteps = this.colorManager.getMaxSteps();
+        
+        if (this.elements.maxStepsLabel) {
+            this.elements.maxStepsLabel.textContent = maxSteps;
+        }
+        
+        if (this.elements.stepSlider) {
+            this.elements.stepSlider.max = maxSteps;
+            
+            // Adjust current value if it exceeds new maximum
+            const currentValue = parseInt(this.elements.stepSlider.value);
+            if (currentValue > maxSteps) {
+                this.elements.stepSlider.value = maxSteps;
+                this.eventManager.handleSliderChange(maxSteps, true);
+            }
+        }
+    }
+    
+    /**
+     * Initialize lightness steps dropdown
+     */
+    initializeLightnessStepsDropdown() {
+        if (!this.elements.lightnessStepsSelect) return;
+        
+        const configurations = this.colorManager.getLightnessStepsConfigurations();
+        const currentConfig = this.colorManager.getCurrentLightnessStepsConfiguration();
+        
+        // Clear existing options
+        this.elements.lightnessStepsSelect.innerHTML = '';
+        
+        // Add configuration options
+        configurations.forEach(config => {
+            const option = document.createElement('option');
+            option.value = config.id;
+            option.textContent = config.name;
+            option.title = config.description;
+            
+            if (currentConfig && config.id === currentConfig.id) {
+                option.selected = true;
+            }
+            
+            this.elements.lightnessStepsSelect.appendChild(option);
+        });
+    }
+    
+    /**
      * Get current application state
      * @returns {object} Current state
      */
     getState() {
         return {
             colorManager: this.colorManager.getState(),
-            isInitialized: this.isInitialized
+            isInitialized: this.isInitialized,
+            lightnessStepsConfig: this.colorManager.getCurrentLightnessStepsConfiguration()
         };
     }
     

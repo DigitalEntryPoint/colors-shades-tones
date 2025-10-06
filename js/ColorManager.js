@@ -13,6 +13,10 @@ class ColorManager {
             tones: []
         };
         
+        // Initialize Lightness Steps system
+        this.lightnessSteps = new LightnessSteps();
+        this.useLightnessSteps = false; // Toggle between old and new system
+        
         // Initialize with default color
         this.setColor(initialColor, 'hex');
     }
@@ -128,15 +132,26 @@ class ColorManager {
             return;
         }
         
-        this.variations = ColorGenerator.generateAllVariations(this.currentColor, this.steps);
+        if (this.useLightnessSteps) {
+            // Use lightness steps system
+            this.variations = {
+                shades: this.lightnessSteps.generateColorsByLightness(this.currentColor, 'shades', this.steps),
+                tints: this.lightnessSteps.generateColorsByLightness(this.currentColor, 'tints', this.steps),
+                tones: this.lightnessSteps.generateColorsByLightness(this.currentColor, 'tones', this.steps)
+            };
+        } else {
+            // Use original system
+            this.variations = ColorGenerator.generateAllVariations(this.currentColor, this.steps);
+        }
     }
     
     /**
      * Set the number of steps and regenerate variations
-     * @param {number} steps - Number of steps (3-20)
+     * @param {number} steps - Number of steps (3-25 or based on lightness system)
      */
     setSteps(steps) {
-        const clampedSteps = Math.max(3, Math.min(20, parseInt(steps)));
+        const maxSteps = this.useLightnessSteps ? this.lightnessSteps.getMaxSteps() : 25;
+        const clampedSteps = Math.max(3, Math.min(maxSteps, parseInt(steps)));
         if (clampedSteps !== this.steps) {
             this.steps = clampedSteps;
             this.generateVariations();
@@ -272,11 +287,58 @@ class ColorManager {
                 this.selectedColor = state.selectedColor;
             }
             if (state.steps) {
-                this.steps = Math.max(3, Math.min(20, state.steps));
+                const maxSteps = this.useLightnessSteps ? this.lightnessSteps.getMaxSteps() : 25;
+                this.steps = Math.max(3, Math.min(maxSteps, state.steps));
             }
             if (state.variations) {
                 this.variations = state.variations;
             }
         }
+    }
+    
+    /**
+     * Set lightness steps configuration
+     * @param {string} configId - Configuration ID
+     * @returns {boolean} True if configuration was set successfully
+     */
+    setLightnessStepsConfiguration(configId) {
+        const success = this.lightnessSteps.setConfiguration(configId);
+        if (success) {
+            this.useLightnessSteps = (configId !== 'custom-linear');
+            this.generateVariations();
+        }
+        return success;
+    }
+    
+    /**
+     * Get available lightness steps configurations
+     * @returns {Array<Object>} Array of configuration objects
+     */
+    getLightnessStepsConfigurations() {
+        return this.lightnessSteps.getConfigurations();
+    }
+    
+    /**
+     * Get current lightness steps configuration
+     * @returns {Object|null} Current configuration object
+     */
+    getCurrentLightnessStepsConfiguration() {
+        return this.lightnessSteps.getCurrentConfiguration();
+    }
+    
+    /**
+     * Get maximum steps for current configuration
+     * @returns {number} Maximum number of steps
+     */
+    getMaxSteps() {
+        return this.useLightnessSteps ? this.lightnessSteps.getMaxSteps() : 25;
+    }
+    
+    /**
+     * Check if using lightness steps system
+     * @returns {boolean} True if using lightness steps
+     */
+    isUsingLightnessSteps() {
+        return this.useLightnessSteps;
     }
 }

@@ -18,6 +18,7 @@ class ColorToolTests {
         
         this.testColorConverter();
         this.testColorGenerator();
+        this.testLightnessSteps();
         this.testColorManager();
         
         this.displayResults();
@@ -240,6 +241,76 @@ class ColorToolTests {
     }
     
     /**
+     * Test LightnessSteps system
+     */
+    testLightnessSteps() {
+        console.log('Testing LightnessSteps...');
+        
+        // Test initialization
+        this.test('LightnessSteps - Initialization', () => {
+            const lightnessSteps = new LightnessSteps();
+            return lightnessSteps.getCurrentConfiguration() !== null;
+        });
+        
+        // Test Material Design configuration
+        this.test('LightnessSteps - Material Design steps', () => {
+            const lightnessSteps = new LightnessSteps();
+            lightnessSteps.setConfiguration('material-design');
+            const steps = lightnessSteps.getLightnessSteps();
+            return steps.length === 11 && steps[0] === 0 && steps[10] === 100;
+        });
+        
+        // Test Adobe Spectrum configuration
+        this.test('LightnessSteps - Adobe Spectrum steps', () => {
+            const lightnessSteps = new LightnessSteps();
+            lightnessSteps.setConfiguration('adobe-spectrum');
+            const steps = lightnessSteps.getLightnessSteps();
+            return steps.length === 15 && steps[0] === 0 && steps[14] === 100;
+        });
+        
+        // Test custom linear configuration
+        this.test('LightnessSteps - Custom linear steps', () => {
+            const lightnessSteps = new LightnessSteps();
+            lightnessSteps.setConfiguration('custom-linear');
+            const steps = lightnessSteps.getLightnessSteps(5);
+            return steps.length === 5 && steps[0] === 0 && steps[4] === 100;
+        });
+        
+        // Test color generation by lightness
+        this.test('LightnessSteps - Color generation', () => {
+            const lightnessSteps = new LightnessSteps();
+            const baseColor = { r: 128, g: 128, b: 128 };
+            const shades = lightnessSteps.generateColorsByLightness(baseColor, 'shades', 5);
+            return shades.length === 5 && Array.isArray(shades);
+        });
+        
+        // Test configuration validation
+        this.test('LightnessSteps - Configuration validation', () => {
+            const lightnessSteps = new LightnessSteps();
+            const validConfig = {
+                id: 'test-config',
+                name: 'Test Config',
+                steps: [0, 50, 100],
+                maxSteps: 3,
+                type: 'custom'
+            };
+            const validation = lightnessSteps.validateConfiguration(validConfig);
+            return validation.isValid === true;
+        });
+        
+        // Test invalid configuration
+        this.test('LightnessSteps - Invalid configuration', () => {
+            const lightnessSteps = new LightnessSteps();
+            const invalidConfig = {
+                id: 'test-config',
+                // Missing required fields
+            };
+            const validation = lightnessSteps.validateConfiguration(invalidConfig);
+            return validation.isValid === false && validation.errors.length > 0;
+        });
+    }
+    
+    /**
      * Test ColorManager methods
      */
     testColorManager() {
@@ -335,6 +406,40 @@ class ColorToolTests {
             manager.setSteps(15);
             manager.reset();
             return manager.getColor('hex') === '#d1ed4b' && manager.getSteps() === 9;
+        });
+        
+        // Test lightness steps integration
+        this.test('ColorManager - Lightness steps configuration', () => {
+            const manager = new ColorManager();
+            const success = manager.setLightnessStepsConfiguration('material-design');
+            return success === true;
+        });
+        
+        this.test('ColorManager - Get lightness configurations', () => {
+            const manager = new ColorManager();
+            const configs = manager.getLightnessStepsConfigurations();
+            return Array.isArray(configs) && configs.length >= 3;
+        });
+        
+        this.test('ColorManager - Max steps with lightness system', () => {
+            const manager = new ColorManager();
+            manager.setLightnessStepsConfiguration('material-design');
+            const maxSteps = manager.getMaxSteps();
+            return maxSteps === 11;
+        });
+        
+        this.test('ColorManager - Max steps with custom linear', () => {
+            const manager = new ColorManager();
+            manager.setLightnessStepsConfiguration('custom-linear');
+            const maxSteps = manager.getMaxSteps();
+            return maxSteps === 25;
+        });
+        
+        this.test('ColorManager - Steps clamping with lightness system', () => {
+            const manager = new ColorManager();
+            manager.setLightnessStepsConfiguration('material-design');
+            manager.setSteps(20); // Above Material Design max
+            return manager.getSteps() === 11;
         });
     }
     

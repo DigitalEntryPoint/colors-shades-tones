@@ -198,13 +198,17 @@ class EventManager {
     }
     
     /**
-     * Handle random color generation
+     * Handle lightness steps configuration change
+     * @param {string} configId - Configuration ID
      */
-    handleRandomColor() {
-        const randomColor = this.colorManager.generateRandomColor();
-        this.emit('randomColorGenerated', {
-            color: randomColor
-        });
+    handleLightnessStepsChange(configId) {
+        const success = this.colorManager.setLightnessStepsConfiguration(configId);
+        if (success) {
+            this.emit('lightnessStepsChanged', {
+                configId: configId,
+                config: this.colorManager.getCurrentLightnessStepsConfiguration()
+            });
+        }
     }
     
     /**
