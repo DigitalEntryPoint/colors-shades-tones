@@ -210,3 +210,67 @@
     - Optimize color generation for maximum step counts
     - Add accessibility features like keyboard navigation and ARIA labels
     - _Requirements: 7.3, 4.2_
+
+## New Enhancement Tasks
+
+- [ ] 13. Implement Lightness Steps System
+  - [x] 13.1 Create LightnessSteps configuration system
+
+
+    - Define JSON structure for lightness step configurations
+    - Create Material Design lightness steps (0, 10, 20, ..., 100)
+    - Create Adobe Spectrum lightness steps (0, 9, 16, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100)
+    - Implement extensible system for adding new lightness step configurations
+    - _New Feature: Lightness Steps System_
+
+  - [-] 13.2 Replace random color button with lightness steps dropdown
+
+    - Remove "Get Random Color" button from UI
+    - Create dropdown component for selecting lightness step system
+    - Implement dropdown styling with Tailwind CSS
+    - Connect dropdown selection to color generation system
+    - _New Feature: Lightness Steps Selection_
+
+- [ ] 14. Update Color Generation System
+  - [ ] 14.1 Modify ColorGenerator to use lightness steps
+    - Update shade, tint, and tone generation to use selected lightness steps
+    - Implement lightness-based color interpolation
+    - Ensure compatibility with existing color generation methods
+    - _New Feature: Lightness-based Generation_
+
+  - [ ] 14.2 Update step count limits based on selected system
+    - Set maximum step count to 11 for Material Design (0-100 in steps of 10)
+    - Set maximum step count to 15 for Adobe Spectrum (15 predefined values)
+    - Update slider max value dynamically based on selected lightness system
+    - _New Feature: Dynamic Step Limits_
+
+- [ ] 15. Enhance Copy Functionality
+  - [ ] 15.1 Move copy button to center of color display as ghost button
+    - Remove existing copy button from header
+    - Create semi-transparent overlay button in center of main color display
+    - Style as ghost button with hover effects
+    - Maintain copy-to-clipboard functionality
+    - _UI Enhancement: Ghost Copy Button_
+
+- [ ] 16. Update Maximum Color Count
+  - [ ] 16.1 Increase maximum color generation to 25 steps
+    - Update slider maximum value from 20 to 25
+    - Test flexbox layout with 25 color swatches
+    - Ensure single-row display is maintained
+    - Update validation and error handling for new maximum
+    - _Enhancement: Increased Color Capacity_
+
+- [ ] 17. Integration and Testing
+  - [ ] 17.1 Integrate all new features
+    - Connect lightness steps system with UI components
+    - Update ColorManager to handle new lightness step configurations
+    - Test dropdown functionality with color generation
+    - Verify ghost copy button functionality
+    - _Integration: New Features_
+
+  - [ ] 17.2 Update tests for new functionality
+    - Add tests for lightness steps configuration system
+    - Test dropdown selection and color generation integration
+    - Verify maximum step count handling (25 steps)
+    - Test ghost copy button functionality
+    - _Testing: New Features_
