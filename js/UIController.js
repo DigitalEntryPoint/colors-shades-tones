@@ -317,7 +317,7 @@ class UIController {
             const colorRect = document.createElement('div');
             const hexColor = ColorConverter.rgbToHex(color.r, color.g, color.b);
             
-            colorRect.className = 'color-rectangle w-full h-16 rounded-md cursor-pointer border-2 border-transparent hover:border-gray-400 transition-all';
+            colorRect.className = 'color-rectangle flex-1 h-12 rounded-md cursor-pointer border-2 border-transparent hover:border-gray-400 transition-all';
             colorRect.style.backgroundColor = hexColor;
             colorRect.title = `${type} ${index + 1}: ${hexColor}`;
             
