@@ -283,11 +283,14 @@ class UIController {
     
     /**
      * Update step count display
-     * @param {number} steps - Current step count
+     * @param {number} steps - Current step count (total colors)
      */
     updateStepCount(steps) {
+        // Display intermediate colors count (total - 3)
+        const intermediateCount = Math.max(0, steps - 3);
+        
         if (this.elements.stepCount) {
-            this.elements.stepCount.textContent = steps;
+            this.elements.stepCount.textContent = intermediateCount;
         }
         
         if (this.elements.stepSlider) {
@@ -486,9 +489,11 @@ class UIController {
      */
     updateMaxSteps() {
         const maxSteps = this.colorManager.getMaxSteps();
+        // Display maximum intermediate colors (maxSteps - 3)
+        const maxIntermediateColors = Math.max(0, maxSteps - 3);
         
         if (this.elements.maxStepsLabel) {
-            this.elements.maxStepsLabel.textContent = maxSteps;
+            this.elements.maxStepsLabel.textContent = maxIntermediateColors;
         }
         
         if (this.elements.stepSlider) {

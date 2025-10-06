@@ -441,6 +441,23 @@ class ColorToolTests {
             manager.setSteps(20); // Above Material Design max
             return manager.getSteps() === 11;
         });
+        
+        // Test intermediate colors calculation
+        this.test('ColorManager - Intermediate colors calculation', () => {
+            const manager = new ColorManager();
+            manager.setSteps(9); // 9 total = 6 intermediate
+            const totalSteps = manager.getSteps();
+            const intermediateCount = Math.max(0, totalSteps - 3);
+            return intermediateCount === 6;
+        });
+        
+        this.test('ColorManager - Minimum intermediate colors', () => {
+            const manager = new ColorManager();
+            manager.setSteps(3); // 3 total = 0 intermediate
+            const totalSteps = manager.getSteps();
+            const intermediateCount = Math.max(0, totalSteps - 3);
+            return intermediateCount === 0;
+        });
     }
     
     /**
