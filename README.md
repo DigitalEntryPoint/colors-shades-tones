@@ -24,11 +24,14 @@ A comprehensive web-based color manipulation tool that generates shades, tints, 
 - **Copy to Clipboard**: Copy colors with visual feedback
 - **Random Colors**: Generate random colors for inspiration
 
-### 📱 Responsive Design
-- Mobile-first responsive layout
-- Touch-friendly interface
-- Optimized for all screen sizes
-- Accessible keyboard navigation
+### 📱 Optimized Layout
+- **Compact Design**: All elements fit in one screen without scrolling
+- **Flexible Color Swatches**: Color rectangles adapt width based on step count (3-20)
+- **Integrated Layout**: Color display integrated with input controls (5:1 ratio)
+- **Single-Row Display**: All color variations always display in one row
+- **Mobile-first responsive layout**
+- **Touch-friendly interface**
+- **Accessible keyboard navigation**
 
 ## Usage
 
