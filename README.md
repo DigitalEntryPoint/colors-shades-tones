@@ -17,6 +17,12 @@ A comprehensive web-based color manipulation tool that generates shades, tints, 
 - HSV colors (`hsv(0, 100%, 100%)`)
 - Auto-detection of color formats
 
+### 📐 Lightness Step Configurations
+- **Custom Linear**: User-defined number of evenly spaced steps (3-25)
+- **Material Design**: Google's Material Design lightness scale (11 steps)
+- **Adobe Spectrum**: Adobe Spectrum Design System lightness scale (15 steps)
+- Extensible system for adding custom configurations
+
 ### 🖱️ Interactive Features
 - **Real-time Updates**: Colors update as you type
 - **Color Picker**: Native browser color picker integration
@@ -62,12 +68,14 @@ enhanced-color-tool/
 ├── index.html              # Main application page
 ├── test.html               # Test page with automated tests
 ├── README.md               # This file
+├── .gitignore              # Git ignore configuration
 └── js/
     ├── app.js              # Main application entry point
     ├── ColorConverter.js   # Color format conversion utilities
     ├── ColorGenerator.js   # Color variation generation
     ├── ColorManager.js     # Application state management
     ├── EventManager.js     # Event handling and debouncing
+    ├── LightnessSteps.js   # Lightness step configuration system
     ├── UIController.js     # UI interaction management
     └── tests.js            # Automated test suite
 ```
@@ -80,6 +88,7 @@ enhanced-color-tool/
 - **ColorGenerator**: Generates shades, tints, tones, and gradients
 - **ColorManager**: Manages application state and color data
 - **EventManager**: Handles user interactions with debouncing
+- **LightnessSteps**: Configuration system for different lightness step standards (Material Design, Adobe Spectrum, Custom Linear)
 - **UIController**: Manages DOM updates and user interface
 
 ### Design Patterns
