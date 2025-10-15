@@ -2,6 +2,8 @@
 
 A comprehensive web-based color manipulation tool that generates shades, tints, and tones from any color input. Built with vanilla JavaScript and styled with Tailwind CSS.
 
+![Enhanced Color Tool Screenshot](app_screenshot.png)
+
 ## Features
 
 ### 🎨 Color Generation
@@ -246,7 +248,7 @@ This project is open source and available under the MIT License.
 
 **Mojtaba Mehrara**
 - Email: Mojtaba.Mehrara@gmail.com
-- GitHub: [github.com/mojtabamehrara](https://github.com/mojtabamehrara)
+- GitHub: [DigitalEntryPoint/colors-shades-tones](https://github.com/DigitalEntryPoint/colors-shades-tones)
 
 ## Credits
 
