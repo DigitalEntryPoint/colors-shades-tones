@@ -17,6 +17,8 @@ pnpm-lock.yaml
 .env.production.local
 
 # IDE and Editor files
+.kiro
+.cursor/
 .vscode/
 .idea/
 *.swp
