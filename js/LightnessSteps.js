@@ -6,14 +6,14 @@ class LightnessSteps {
     constructor() {
         this.configurations = new Map();
         this.currentConfig = null;
-        
+
         // Initialize default configurations
         this.initializeDefaultConfigurations();
-        
-        // Set Material Design as default
-        this.setConfiguration('material-design');
+
+        // Set Custom Linear as default
+        this.setConfiguration('custom-linear');
     }
-    
+
     /**
      * Initialize default lightness step configurations
      */
@@ -27,7 +27,7 @@ class LightnessSteps {
             maxSteps: 11,
             type: 'uniform'
         };
-        
+
         // Adobe Spectrum Lightness Steps
         const adobeSpectrum = {
             id: 'adobe-spectrum',
@@ -37,7 +37,7 @@ class LightnessSteps {
             maxSteps: 15,
             type: 'custom'
         };
-        
+
         // Custom Linear Steps (for backward compatibility)
         const customLinear = {
             id: 'custom-linear',
@@ -47,12 +47,12 @@ class LightnessSteps {
             maxSteps: 25,
             type: 'linear'
         };
-        
+
         this.configurations.set(materialDesign.id, materialDesign);
         this.configurations.set(adobeSpectrum.id, adobeSpectrum);
         this.configurations.set(customLinear.id, customLinear);
     }
-    
+
     /**
      * Add a new lightness step configuration
      * @param {Object} config - Configuration object
@@ -67,12 +67,12 @@ class LightnessSteps {
         if (!config.id || !config.name || !config.steps) {
             throw new Error('Configuration must have id, name, and steps properties');
         }
-        
+
         // Validate steps
         if (config.type !== 'linear' && (!Array.isArray(config.steps) || config.steps.length === 0)) {
             throw new Error('Steps must be a non-empty array for non-linear configurations');
         }
-        
+
         // Validate step values (0-100)
         if (config.type !== 'linear') {
             const invalidSteps = config.steps.filter(step => step < 0 || step > 100);
@@ -80,10 +80,10 @@ class LightnessSteps {
                 throw new Error(`Invalid step values: ${invalidSteps.join(', ')}. Steps must be between 0 and 100.`);
             }
         }
-        
+
         this.configurations.set(config.id, config);
     }
-    
+
     /**
      * Get all available configurations
      * @returns {Array<Object>} Array of configuration objects
@@ -91,7 +91,7 @@ class LightnessSteps {
     getConfigurations() {
         return Array.from(this.configurations.values());
     }
-    
+
     /**
      * Get configuration by ID
      * @param {string} id - Configuration ID
@@ -100,7 +100,7 @@ class LightnessSteps {
     getConfiguration(id) {
         return this.configurations.get(id) || null;
     }
-    
+
     /**
      * Set current configuration
      * @param {string} id - Configuration ID
@@ -114,7 +114,7 @@ class LightnessSteps {
         }
         return false;
     }
-    
+
     /**
      * Get current configuration
      * @returns {Object|null} Current configuration object
@@ -122,7 +122,7 @@ class LightnessSteps {
     getCurrentConfiguration() {
         return this.currentConfig;
     }
-    
+
     /**
      * Get lightness steps for current configuration
      * @param {number} stepCount - Number of steps to generate (for linear type)
@@ -132,7 +132,7 @@ class LightnessSteps {
         if (!this.currentConfig) {
             return [];
         }
-        
+
         if (this.currentConfig.type === 'linear') {
             // Generate linear steps
             const count = Math.min(stepCount || this.currentConfig.maxSteps, this.currentConfig.maxSteps);
@@ -148,7 +148,7 @@ class LightnessSteps {
             return this.currentConfig.steps.slice(0, maxCount);
         }
     }
-    
+
     /**
      * Get maximum step count for current configuration
      * @returns {number} Maximum number of steps
@@ -156,7 +156,7 @@ class LightnessSteps {
     getMaxSteps() {
         return this.currentConfig ? this.currentConfig.maxSteps : 25;
     }
-    
+
     /**
      * Generate colors based on lightness steps
      * @param {Object} baseColor - Base RGB color object
@@ -167,54 +167,65 @@ class LightnessSteps {
     generateColorsByLightness(baseColor, type, stepCount = null) {
         const lightnessSteps = this.getLightnessSteps(stepCount);
         const colors = [];
-        
+
         // Convert base color to HSL
         const baseHsl = ColorConverter.rgbToHsl(baseColor.r, baseColor.g, baseColor.b);
-        
-        lightnessSteps.forEach(lightness => {
+
+        lightnessSteps.forEach((lightness) => {
             let targetHsl;
-            
+
             switch (type) {
                 case 'shades':
-                    // For shades, reduce lightness towards 0
+                    // For shades: mix base color with black based on lightness step
+                    // lightness 0 = black, lightness 100 = original color
+                    const shadeRatio = lightness / 100;
                     targetHsl = {
                         h: baseHsl.h,
                         s: baseHsl.s,
-                        l: Math.max(0, baseHsl.l - (100 - lightness))
+                        l: baseHsl.l * shadeRatio
                     };
                     break;
-                    
+
                 case 'tints':
-                    // For tints, increase lightness towards 100
+                    // For tints: mix base color with white based on lightness step
+                    // lightness 0 = original color, lightness 100 = white
+                    const tintRatio = lightness / 100;
                     targetHsl = {
                         h: baseHsl.h,
-                        s: baseHsl.s,
-                        l: Math.min(100, baseHsl.l + lightness)
+                        s: baseHsl.s * (1 - tintRatio),
+                        l: baseHsl.l + (100 - baseHsl.l) * tintRatio
                     };
                     break;
-                    
+
                 case 'tones':
-                    // For tones, adjust lightness while reducing saturation
-                    const saturationReduction = lightness / 100 * 0.5; // Reduce saturation by up to 50%
+                    // For tones: mix base color with 50% gray based on lightness step
+                    // lightness 0 = original color, lightness 100 = 50% gray
+                    const toneRatio = lightness / 100;
+                    const grayLightness = 50;
                     targetHsl = {
                         h: baseHsl.h,
-                        s: Math.max(0, baseHsl.s - (saturationReduction * baseHsl.s)),
-                        l: lightness
+                        s: baseHsl.s * (1 - toneRatio),
+                        l: baseHsl.l + (grayLightness - baseHsl.l) * toneRatio
                     };
                     break;
-                    
+
                 default:
                     targetHsl = { h: baseHsl.h, s: baseHsl.s, l: lightness };
             }
-            
+
+            // Ensure values are within valid ranges
+            targetHsl.h = Math.max(0, Math.min(360, targetHsl.h));
+            targetHsl.s = Math.max(0, Math.min(100, targetHsl.s));
+            targetHsl.l = Math.max(0, Math.min(100, targetHsl.l));
+
             // Convert back to RGB
             const rgb = ColorConverter.hslToRgb(targetHsl.h, targetHsl.s, targetHsl.l);
             colors.push(rgb);
         });
-        
+
         return colors;
     }
-    
+
     /**
      * Export configuration to JSON
      * @param {string} id - Configuration ID
@@ -227,7 +238,7 @@ class LightnessSteps {
         }
         return null;
     }
-    
+
     /**
      * Import configuration from JSON
      * @param {string} jsonString - JSON string of configuration
@@ -243,7 +254,7 @@ class LightnessSteps {
             return false;
         }
     }
-    
+
     /**
      * Validate configuration object
      * @param {Object} config - Configuration to validate
@@ -251,24 +262,24 @@ class LightnessSteps {
      */
     validateConfiguration(config) {
         const errors = [];
-        
+
         if (!config.id || typeof config.id !== 'string') {
             errors.push('Configuration must have a valid id (string)');
         }
-        
+
         if (!config.name || typeof config.name !== 'string') {
             errors.push('Configuration must have a valid name (string)');
         }
-        
+
         if (!config.type || !['uniform', 'custom', 'linear'].includes(config.type)) {
             errors.push('Configuration must have a valid type (uniform, custom, or linear)');
         }
-        
+
         if (config.type !== 'linear') {
             if (!Array.isArray(config.steps) || config.steps.length === 0) {
                 errors.push('Non-linear configurations must have a non-empty steps array');
             } else {
-                const invalidSteps = config.steps.filter(step => 
+                const invalidSteps = config.steps.filter(step =>
                     typeof step !== 'number' || step < 0 || step > 100
                 );
                 if (invalidSteps.length > 0) {
@@ -276,11 +287,11 @@ class LightnessSteps {
                 }
             }
         }
-        
+
         if (!config.maxSteps || typeof config.maxSteps !== 'number' || config.maxSteps < 1) {
             errors.push('Configuration must have a valid maxSteps (positive number)');
         }
-        
+
         return {
             isValid: errors.length === 0,
             errors: errors

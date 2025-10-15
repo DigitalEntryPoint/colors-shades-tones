@@ -15,7 +15,7 @@ class ColorManager {
         
         // Initialize Lightness Steps system
         this.lightnessSteps = new LightnessSteps();
-        this.useLightnessSteps = false; // Toggle between old and new system
+        this.useLightnessSteps = true; // Always use lightness steps system
         
         // Initialize with default color
         this.setColor(initialColor, 'hex');
@@ -304,7 +304,7 @@ class ColorManager {
     setLightnessStepsConfiguration(configId) {
         const success = this.lightnessSteps.setConfiguration(configId);
         if (success) {
-            this.useLightnessSteps = (configId !== 'custom-linear');
+            this.useLightnessSteps = true; // Always use lightness steps system
             this.generateVariations();
         }
         return success;
