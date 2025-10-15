@@ -242,9 +242,19 @@ index.html?debug=true
 
 This project is open source and available under the MIT License.
 
+## Author
+
+**Mojtaba Mehrara**
+- Email: Mojtaba.Mehrara@gmail.com
+- GitHub: [github.com/mojtabamehrara](https://github.com/mojtabamehrara)
+
 ## Credits
 
 - Built with vanilla JavaScript
 - Styled with Tailwind CSS
 - Icons from Heroicons
 - Color theory algorithms based on standard formulas
+
+---
+
+© 2025 Mojtaba Mehrara. All rights reserved.

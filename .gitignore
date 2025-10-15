@@ -17,7 +17,7 @@ pnpm-lock.yaml
 .env.production.local
 
 # IDE and Editor files
-.kiro
+.kiro/specs/enhanced-color-tool
 .cursor/
 .vscode/
 .idea/
